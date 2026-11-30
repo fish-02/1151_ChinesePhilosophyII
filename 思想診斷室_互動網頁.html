@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社群焦慮急診室</title>
+<style>
+:root{
+  --paper:#f3ede2; --ink:#221d17; --ink2:#4f463c; --mute:#8a8073; --line:#d8cdbb;
+  --red:#a8322a; --red-soft:#f3dcd6; --jade:#2f6160; --jade-soft:#d7e7e3;
+  --s-ink:#15171b; --s-mute:#70757d; --s-line:#eceef1;
+  --kai:"DFKai-SB","BiauKai","TW-Kai","KaiTi","STKaiti",serif;
+  --sans:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+  background-image:radial-gradient(circle at 85% 10%,#fbf7ef 0,transparent 45%);}
+button{font:inherit;cursor:pointer}
+.stage{display:flex;height:100vh;gap:4vw;padding:3vh 4.5vw;align-items:center}
+
+/* ---------- phone ---------- */
+.phone{flex:none;height:94vh;aspect-ratio:9/18.4;background:#141414;border-radius:3.4vh;padding:1.1vh;
+  box-shadow:0 2vh 5vh rgba(60,40,20,.28),inset 0 0 0 .25vh #3a3a3a}
+.screen{position:relative;height:100%;background:#fff;border-radius:2.5vh;overflow:hidden;display:flex;flex-direction:column;color:var(--s-ink);font-size:1.55vh}
+.status{display:flex;justify-content:space-between;padding:1vh 2.2vh .4vh;font-size:1.35vh;font-weight:700}
+.appbar{display:flex;align-items:center;gap:1.4vh;padding:.6vh 1.8vh 1vh;border-bottom:1px solid var(--s-line)}
+.logo{font-family:var(--kai);font-size:3.2vh;font-weight:700;width:4.4vh;height:4.4vh;display:grid;place-items:center;
+  border-radius:1.2vh;background:var(--s-ink);color:#fff}
+.tabs{display:flex;gap:.6vh;margin-left:auto}
+.tab{padding:.5vh 1.3vh;border-radius:99px;font-size:1.4vh;color:var(--s-mute);border:1px solid var(--s-line)}
+.tab.on{background:var(--s-ink);color:#fff;border-color:var(--s-ink)}
+.meter{display:flex;align-items:center;gap:1vh;padding:.8vh 1.8vh;font-size:1.3vh;color:var(--s-mute);border-bottom:1px solid var(--s-line);transition:opacity .4s}
+.meter .bar{flex:1;height:.9vh;background:#f0f1f3;border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,#f5b971,#e0533d);border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.meter b{min-width:5vh;text-align:right;color:var(--s-ink);font-variant-numeric:tabular-nums}
+.meter.hot b{color:#d33}
+.meter.hidden{opacity:0;pointer-events:none;height:0;padding:0;border:0;overflow:hidden}
+.feed{position:relative;flex:1;overflow-y:auto;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.feed.off{display:none}
+
+.post{padding:1.5vh 1.8vh 1.2vh;border-bottom:1px solid var(--s-line)}
+.post.hidden{display:none}
+.post.enter{animation:drop .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-3vh)}}
+.ph{display:flex;align-items:center;gap:1vh;margin-bottom:.8vh}
+.av{width:3.8vh;height:3.8vh;border-radius:50%;display:grid;place-items:center;background:#f1f2f4;font-size:2vh;flex:none}
+.av.su{background:var(--red);color:#fff;font-family:var(--kai);font-weight:700}
+.av.zy{background:var(--jade);color:#fff;font-family:var(--kai);font-weight:700}
+.nm{font-weight:700}
+.tm{color:var(--s-mute);font-size:1.3vh}
+.badge{margin-left:auto;font-size:1.15vh;padding:.2vh .8vh;border-radius:.6vh;font-weight:700;white-space:nowrap}
+.badge.orig{background:var(--jade-soft);color:var(--jade)}
+.badge.re{background:var(--red-soft);color:var(--red)}
+.cap{line-height:1.6;margin-bottom:1vh}
+.cap.kai{font-family:var(--kai);font-size:2vh;line-height:1.75}
+.img{position:relative;height:22vh;border-radius:1.4vh;overflow:hidden;background:#eee}
+.img.short{height:16vh}
+.e{position:absolute;transform:translate(-50%,-50%);line-height:1}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:1.15vh;background:#fff;color:#333;padding:.2vh .6vh;border-radius:.4vh;box-shadow:0 .2vh .5vh rgba(0,0,0,.15);white-space:nowrap;font-weight:700}
+.acts{display:flex;gap:2.4vh;color:var(--s-mute);font-size:1.3vh;margin-top:1vh}
+.srcbtn{margin-left:auto;border:1px solid var(--s-line);background:#fff;border-radius:99px;padding:.15vh 1vh;font-size:1.2vh;color:var(--red)}
+.src{display:none;margin-top:1vh;padding:1vh 1.2vh;background:#faf6ee;border-left:.4vh solid var(--red);border-radius:.4vh;font-family:var(--kai);font-size:1.75vh;line-height:1.7;color:#3b3127}
+.src cite{display:block;font-family:var(--sans);font-style:normal;font-size:1.15vh;color:var(--s-mute);margin-top:.3vh}
+.post.open .src{display:block;animation:drop .5s}
+.cmts{margin-top:1vh;padding-left:1.2vh;border-left:2px solid var(--s-line)}
+.cmt{display:flex;gap:.8vh;padding:.6vh 0}
+.cmt .av{width:2.8vh;height:2.8vh;font-size:1.4vh}
+.cmt p{line-height:1.5}
+.cmt small{display:block;color:var(--s-mute);font-size:1.1vh}
+
+/* bag zoom */
+.world{position:absolute;inset:0;transform-origin:68% 58%;transform:scale(3.4);transition:transform 1.8s cubic-bezier(.6,0,.2,1)}
+.zoomed .world{transform:scale(1)}
+.zoomhint{position:absolute;right:1vh;bottom:1vh;font-size:1.15vh;background:rgba(0,0,0,.55);color:#fff;padding:.3vh .8vh;border-radius:99px;transition:opacity .4s}
+.zoomed .zoomhint{opacity:0}
+
+/* filter */
+.filter{display:none;gap:.4vh;margin-bottom:1vh;font-size:1.25vh;align-items:center;color:var(--s-mute)}
+.has-filter .filter{display:flex}
+.filter button{border:1px solid var(--s-line);background:#fff;border-radius:99px;padding:.2vh 1.1vh;color:var(--s-mute)}
+.f-liu .filter [data-f=liu]{background:var(--red);border-color:var(--red);color:#fff}
+.f-yu .filter [data-f=yu]{background:var(--jade);border-color:var(--jade);color:#fff}
+.cap .c-liu,.cap .c-yu{display:none}
+.f-liu .cap .c-none,.f-yu .cap .c-none{display:none}
+.f-liu .cap .c-liu{display:inline}
+.f-yu .cap .c-yu{display:inline}
+
+/* smoke */
+.puff{opacity:0}
+.smoke .bag{animation:vanish 2.6s forwards}
+.smoke .puff{animation:rise 3s forwards}
+.smoke .puff:nth-of-type(2){animation-delay:.3s}
+.smoke .puff:nth-of-type(3){animation-delay:.6s}
+@keyframes vanish{60%{opacity:.6;filter:blur(.4vh)}100%{opacity:0;filter:blur(1.4vh);transform:translate(-50%,-90%) scale(1.5)}}
+@keyframes rise{20%{opacity:.9}100%{opacity:0;transform:translate(-50%,-260%) scale(1.8)}}
+
+/* profile */
+.profile{padding:0 1.8vh 1.6vh;border-bottom:6px solid #f4f5f7}
+.pcover{height:9vh;margin:0 -1.8vh;background:linear-gradient(120deg,#c9b38a,#8c6f4a);position:relative}
+.pcover::after{content:"一蓑煙雨任平生";position:absolute;right:1.6vh;bottom:1vh;font-family:var(--kai);color:rgba(255,255,255,.85);font-size:1.6vh}
+.pav{width:8vh;height:8vh;border-radius:50%;margin-top:-4vh;border:.5vh solid #fff;background:var(--red);color:#fff;
+  display:grid;place-items:center;font-family:var(--kai);font-size:4.2vh;font-weight:700;position:relative}
+.profile h3{font-size:2.2vh;margin-top:.8vh}
+.profile .hd{color:var(--s-mute);font-size:1.35vh}
+.profile .bio{margin-top:.8vh;line-height:1.6;font-size:1.4vh}
+.profile .tiny{display:block;margin-top:.4vh;font-size:1.15vh;color:var(--red)}
+
+/* overlays */
+.ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;
+  background:#fff;transition:opacity .8s;text-align:center}
+.ov.off{opacity:0;pointer-events:none}
+.splash .big{font-family:var(--kai);font-size:16vh;line-height:1}
+.splash p{color:var(--s-mute);letter-spacing:.4em;font-size:1.6vh}
+.ending{background:linear-gradient(#1d2340,#3c4a74);color:#eef}
+.ending .big{font-size:9vh}
+.ending p{font-size:1.9vh;line-height:1.8}
+.notif{position:absolute;left:1.2vh;right:1.2vh;top:1.2vh;z-index:4;background:rgba(250,250,252,.97);border-radius:1.6vh;padding:1.2vh 1.4vh;
+  box-shadow:0 1vh 3vh rgba(0,0,0,.25);display:flex;gap:1vh;align-items:center;transform:translateY(-140%);transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.notif.on{transform:none}
+.notif .ic{font-size:2.6vh}
+.notif b{display:block;font-size:1.35vh}
+.notif span{font-size:1.3vh;color:var(--s-mute)}
+.slitT,.slitB{position:absolute;left:0;right:0;z-index:3;background:rgba(10,8,6,.95);transition:opacity .6s;opacity:0;pointer-events:none}
+.slitT{top:0}.slitB{bottom:0}
+.slit-on .slitT,.slit-on .slitB{opacity:1}
+.slitB::after{content:"隙中之觀鬭";position:absolute;left:0;right:0;top:3vh;text-align:center;color:#c9b38a;font-family:var(--kai);font-size:2.4vh;letter-spacing:.5em}
+
+/* ---------- panel ---------- */
+.panel{flex:1;min-width:0;height:94vh;display:flex;flex-direction:column}
+.pbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.8vh;min-height:0}
+.pbody.fade{animation:pin .55s ease}
+@keyframes pin{from{opacity:0;transform:translateX(2vh)}}
+.chip{display:flex;align-items:center;gap:1.2vh;font-size:1.9vh;letter-spacing:.25em;color:var(--red);font-weight:700}
+.chip .n{font-family:Georgia,serif;letter-spacing:0;border:1.5px solid var(--red);border-radius:99px;padding:.1vh 1.2vh}
+.ptitle{font-size:5vh;font-weight:800;line-height:1.3;letter-spacing:.02em}
+.psub{font-size:2.5vh;color:var(--ink2);line-height:1.6}
+.quote{font-family:var(--kai);font-size:3.3vh;line-height:1.75;border-left:.6vh solid var(--red);padding:.3vh 0 .3vh 2.4vh;color:#2a211a}
+.quote em{font-style:normal;color:var(--red);font-weight:700}
+.quote cite{display:block;font-family:var(--sans);font-style:normal;font-size:1.8vh;color:var(--mute);margin-top:.6vh;letter-spacing:.05em}
+.blist{list-style:none;display:flex;flex-direction:column;gap:1.3vh}
+.blist li{font-size:2.5vh;line-height:1.6;padding-left:2.4vh;position:relative;color:var(--ink2)}
+.blist li::before{content:"";position:absolute;left:0;top:1.05em;transform:translateY(-50%);width:.9vh;height:.9vh;border-radius:50%;background:var(--red)}
+.blist b{color:var(--ink)}
+.note{font-size:1.9vh;color:var(--mute);line-height:1.6}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:1.2vh 3vh;font-size:2.3vh;margin-top:1vh;padding-top:2.4vh;border-top:1px solid var(--line)}
+.meta dt{color:var(--mute)}
+.meta dd{font-weight:700}
+.matrix{display:grid;grid-template-columns:9vh 1fr 1fr;gap:1vh;font-size:2.1vh}
+.matrix .mh{text-align:center;font-weight:700;padding:.6vh 0}
+.matrix .mh small{display:block;font-weight:400;color:var(--mute);font-size:1.6vh}
+.matrix .rh{display:grid;place-items:center;font-family:var(--kai);font-size:3vh;font-weight:700;border-radius:1vh;color:#fff;transition:opacity .4s}
+.rh.yu{background:var(--jade)} .rh.liu{background:var(--red)}
+.cell{border-radius:1vh;padding:1.4vh 1.6vh;line-height:1.5;transition:opacity .4s,transform .4s}
+.cell b{display:block;font-family:var(--kai);font-size:2.6vh}
+.cell span{font-size:1.85vh;color:var(--ink2)}
+.cell.yu{background:var(--jade-soft)} .cell.yu b{color:var(--jade)}
+.cell.liu{background:var(--red-soft)} .cell.liu b{color:var(--red)}
+.matrix[data-hl=yu] .liu,.matrix[data-hl=liu] .yu{opacity:.28}
+.refs{font-size:1.75vh;line-height:1.65;color:var(--ink2);display:flex;flex-direction:column;gap:1vh;overflow:auto;padding-right:1vh}
+.refs b{color:var(--ink)}
+.pfoot{display:flex;align-items:center;gap:2vh;color:var(--mute);font-size:1.5vh}
+.prog{flex:1;height:.4vh;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .5s}
+.nav button{border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:99px;width:4vh;height:4vh}
+.nav button:hover{background:#fff}
+
+.notes{position:fixed;left:50%;bottom:2vh;transform:translate(-50%,130%);width:min(1100px,86vw);background:rgba(25,20,16,.94);color:#f5efe4;
+  border-radius:1.4vh;padding:2vh 2.6vh;font-size:2.3vh;line-height:1.7;z-index:20;transition:transform .4s;box-shadow:0 1vh 4vh rgba(0,0,0,.35)}
+.notes.on{transform:translate(-50%,0)}
+.notes small{display:block;color:#b8a98f;font-size:1.5vh;margin-bottom:.6vh;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone"><div class="screen" id="screen">
+    <div class="status"><span>10:24</span><span>▮▮▮ 5G ▭</span></div>
+    <div class="appbar">
+      <div class="logo">隙</div>
+      <div class="tabs"><span class="tab" id="tabHome">首頁動態</span><span class="tab" id="tabSu">@子瞻</span></div>
+    </div>
+    <div class="meter" id="meter"><span>焦慮指數</span><div class="bar"><div class="fill" id="fill"></div></div><b id="mval">0</b></div>
+    <div class="feed" id="feedHome"></div>
+    <div class="feed off" id="feedSu">
+      <div class="profile">
+        <div class="pcover"></div>
+        <div class="pav">軾</div>
+        <h3>蘇軾</h3>
+        <div class="hd">@子瞻 · 眉州人（1037–1101）</div>
+        <p class="bio">愛吃、愛酒、愛寫字。杭州通判 → 密州 → 徐州 → 湖州 → 黃州……
+          <span class="tiny">※「東坡居士」這個號，要到黃州躬耕東坡後才有，所以這裡用他的字「子瞻」。</span></p>
+      </div>
+    </div>
+    <div class="notif" id="notif"><span class="ic">💳</span><div><b>分期付款成功</b><span>12 期 × NT$3,980 ・ 首期將於下月扣款</span></div></div>
+    <div class="slitT" id="slitT"></div><div class="slitB" id="slitB"></div>
+    <div class="ov splash" id="splash"><div class="big">隙</div><p>從門縫看世界</p></div>
+    <div class="ov ending off" id="ending"><div class="big">🌕</div><p>沒有更多動態了。<br>抬頭看看吧。</p></div>
+  </div></div>
+
+  <div class="panel">
+    <div class="pbody" id="pbody"></div>
+    <div class="pfoot">
+      <span id="pcount">0 / 0</span>
+      <div class="prog"><i id="pbar"></i></div>
+      <span>← → 換頁　N 講稿　F 全螢幕</span>
+      <span class="nav"><button id="prev" aria-label="上一頁">‹</button> <button id="next" aria-label="下一頁">›</button></span>
+    </div>
+  </div>
+</div>
+<div class="notes" id="notes"><small id="nlabel"></small><div id="ntext"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const E = (ch,x,y,s=6,st='') => `<span class="e" style="left:${x}%;top:${y}%;font-size:${s}vh;${st}">${ch}</span>`;
+const L = (t,x,y,st='') => `<span class="lbl" style="left:${x}%;top:${y}%;${st}">${t}</span>`;
+const bg = (g,inner,cls='') => `<div class="img ${cls}" style="background:${g}">${inner}</div>`;
+
+/* ---------- 場景插圖 ---------- */
+const IMG = {
+  kyoto: bg('linear-gradient(#d6e8c8,#7da56a)', E('⛩️',50,48,9)+E('🎋',14,50,8)+E('🎋',86,52,8)+E('☕',74,82,3.5)),
+  bag: `<div class="img" id="bagImg"><div class="world" style="background:linear-gradient(#f3e9dc 0 66%,#d8c4a8 66%)">
+          ${E('🖼️',22,22,4)}${E('🛏️',20,66,8)}${E('🧺',90,30,4.5)}${L('還沒洗',90,45)}
+          ${E('📄',24,30,4)}${L('信用卡帳單 NT$47,760',24,44)}
+          ${E('🍜',40,76,3.6)}${L('今天晚餐',40,90)}
+          ${E('👜',68,58,6)}${E('✨',74,49,2)}${E('✨',62,52,1.6)}
+        </div><span class="zoomhint">只看得到包</span></div>`,
+  hotel: bg('linear-gradient(#2b2e4a,#e39f7a)', E('🌃',22,30,6)+E('🏨',52,52,9)+E('🍾',80,74,4.5)+E('✨',82,22,3)),
+  newc: bg('linear-gradient(120deg,#fde2e4,#e2ece9)', E('👜',25,55,6,'filter:hue-rotate(140deg)')+E('👜',50,50,7.5)+E('👜',75,55,6,'filter:hue-rotate(260deg)')+L('NEW · 2026 秋冬',50,15,'font-size:1.4vh')),
+  mine: `<div class="img short" style="background:linear-gradient(#efe7f5,#ddd0ea)">${E('👜',50,52,7,'')}`.replace('class="e"','class="e bag"') +
+        `${E('☁️',50,52,5).replace('class="e"','class="e puff"')}${E('☁️',42,55,4).replace('class="e"','class="e puff"')}${E('☁️',58,50,4).replace('class="e"','class="e puff"')}${L('分期 12 期',78,22)}</div>`,
+  westlake: bg('linear-gradient(#cfe2dc,#6f9c97)', E('⛰️',28,40,8)+E('⛰️',48,44,6)+E('☀️',80,20,4)+E('🌧️',62,22,4)+E('🛶',62,72,5)),
+  move: bg('linear-gradient(#ece2c8,#cdb98c)', E('🐴',22,60,7)+E('🛖',58,52,8)+E('🌾',86,70,5)+E('🌾',8,78,4)+L('密州',58,20)),
+  qiju: bg('linear-gradient(#f5efd2,#e0d29c)', E('🌼',30,44,6)+E('🌿',52,56,6)+E('🥣',74,66,6)+L('今日菜單',30,18)),
+  chaoran: bg('linear-gradient(#e2ebf2,#a8b9ca)', E('⛰️',18,40,7)+E('🏯',52,54,9)+E('🥬',80,70,3.6)+E('🍶',88,76,3.6)+L('超然臺',52,16)),
+  baohui: bg('linear-gradient(#f1e8d8,#d9c7a5)', E('🖼️',28,46,7)+E('📜',58,56,6)+E('🖌️',82,38,4.5)+L('寶繪堂',58,16)),
+  hanshi: bg('linear-gradient(#a3abb5,#5c6470)', E('🌧️',30,34,7)+E('🌧️',72,26,5)+E('🕯️',55,66,6)),
+  chibi: bg('linear-gradient(#1b2140,#3d4b76)', E('🌕',76,26,6)+E('🛶',40,66,5.5)+E('🌊',16,84,4)+E('🌊',66,86,4)+E('🌬️',22,30,4)),
+};
+
+/* ---------- 首頁動態（現代） ---------- */
+const HOME = [
+  {id:'m4',at:2,av:'🙂',nm:'我',tm:'剛剛',img:'mine',likes:'♡ 3　💬 0',
+   cap:{none:'入手了！跟學姊同款 👜（分期 12 期，應該還好吧）',
+        liu:'入手了！……可是剛剛看到別人背的是限定色。下一個要存多久？😮‍💨',
+        yu:'背了半年，邊角有點磨白了，還是每天都想帶它出門。☺️'}},
+  {id:'m5',at:2,av:'💄',nm:'某某時尚 Daily',tm:'1 小時',img:'newc',likes:'♡ 8.6 萬　💬 2,140',cap:'下一季新色搶先看 👀 你準備好了嗎？'},
+  {id:'m1',at:1,av:'🎒',nm:'mia.在京都',tm:'2 小時',img:'kyoto',likes:'♡ 2,318　💬 87',cap:'京都第三天，嵐山竹林真的會讓人忘記煩惱 🎋'},
+  {id:'m2',at:1,av:'🎀',nm:'學姊_lin',tm:'3 小時',img:'bag',likes:'♡ 1.2 萬　💬 328',cap:'給努力一整年的自己 👜✨ #值得'},
+  {id:'m3',at:1,av:'😎',nm:'阿哲（高中同學）',tm:'5 小時',img:'hotel',likes:'♡ 964　💬 52',cap:'升遷第一天，住一晚慶祝一下 🏨🍾'},
+];
+
+/* ---------- @子瞻（蘇軾）：新的在上 ---------- */
+const SU = [
+  {id:'s6',at:13,tm:'元豐五年（1082）秋 · 黃州赤壁',orig:true,img:'chibi',likes:'♡ 9.9 萬',
+   cap:'惟江上之清風，與山間之明月，耳得之而為聲，目遇之而成色，取之無禁，用之不竭，是造物者之無盡藏也，而吾與子之所共適。',from:'〈赤壁賦〉（「適」一作「食」）'},
+  {id:'s7',at:12,tm:'元豐五年（1082）寒食 · 黃州',orig:true,img:'hanshi',likes:'♡ 4,021',
+   cap:'也擬哭塗窮，死灰吹不起。',from:'〈黃州寒食詩〉其二'},
+  {id:'s5',at:9,tm:'熙寧十年（1077）· 徐州',img:'baohui',likes:'♡ 6,530',
+   cap:'幫 @王晉卿 的新書房寫了篇記。老實說，我年輕時也這樣：自己的收藏怕弄丟，別人的收藏想到手。後來忍不住笑自己：把書畫看得比富貴、比生死還重，這不是本末倒置嗎？',
+   src:'始吾少時，嘗好此二者，家之所有，惟恐其失之；人之所有，惟恐其不吾予也。既而自笑曰：「吾薄富貴而厚於書，輕死生而重於畫，豈不顛倒錯繆失其本心也哉？」',from:'〈寶繪堂記〉'},
+  {id:'s4',at:8,tm:'熙寧八年（1075）· 密州',img:'chaoran',likes:'♡ 5,877',
+   cap:'在密州滿一年。胖了，白頭髮還變黑了。把園子北邊的舊臺修一修，天天上去看山、摘園蔬、釀秫酒。什麼東西都有可看之處，不一定要多稀奇華麗。',
+   src:'處之期年，而貌加豐，髮之白者，日以反黑。……凡物皆有可觀。苟有可觀，皆有可樂，非必怪奇瑋麗者也。',from:'〈超然臺記〉',
+   cmts:[{av:'轍',zy:true,nm:'子由（蘇轍）',t:'這座臺就叫「超然」吧。',from:'改寫自〈超然臺記〉「予弟子由適在濟南，聞而賦之，且名其臺曰超然」'}]},
+  {id:'s3',at:7,tm:'熙寧八年（1075）春 · 密州',img:'qiju',likes:'♡ 3,105',
+   cap:'今日菜單：枸杞、菊花。跟劉通判去古城的廢園裡採的。吃完摸摸肚子，笑了。',
+   src:'及移守膠西，意且一飽，而齋廚索然，不堪其憂。日與通守劉君廷式循古城廢圃，求杞菊食之，捫腹而笑。',from:'〈後杞菊賦〉序'},
+  {id:'s2',at:6,tm:'熙寧七年（1074）冬 · 赴密州',img:'move',likes:'♡ 2,764',
+   cap:'搬家了。船換成馬車，雕梁畫棟換成木頭屋椽，西湖換成一望無際的桑麻田。',
+   src:'余自錢塘移守膠西，釋舟楫之安，而服車馬之勞；去雕牆之美，而庇采椽之居；背湖山之觀，而適桑麻之野。',from:'〈超然臺記〉',
+   cmts:[{av:'友',nm:'汴京舊友',t:'子瞻兄……還好嗎？聽說那邊連年歉收，盜賊又多。',from:'改寫自〈超然臺記〉「歲比不登，盜賊滿野……人固疑余之不樂也」'}]},
+  {id:'s1',at:5,tm:'熙寧六年（1073）· 杭州',orig:true,img:'westlake',likes:'♡ 12.8 萬',
+   cap:'水光瀲灩晴方好，山色空濛雨亦奇。欲把西湖比西子，淡妝濃抹總相宜。',from:'〈飲湖上初晴後雨〉其二'},
+];
+
+function homePost(p){
+  const cap = typeof p.cap==='string' ? p.cap :
+    `<span class="c-none">${p.cap.none}</span><span class="c-liu">${p.cap.liu}</span><span class="c-yu">${p.cap.yu}</span>`;
+  const filter = typeof p.cap==='string' ? '' :
+    `<div class="filter">心態濾鏡：<button data-f="liu">留意</button><button data-f="yu">寓意</button></div>`;
+  return `<article class="post hidden" id="${p.id}" data-at="${p.at}">
+    <div class="ph"><div class="av">${p.av}</div><div><span class="nm">${p.nm}</span> <span class="tm">· ${p.tm}</span></div></div>
+    ${filter}<p class="cap">${cap}</p>${IMG[p.img]}
+    <div class="acts"><span>${p.likes}</span><span>↻</span><span>➤</span></div></article>`;
+}
+function suPost(p){
+  const badge = p.orig ? '<span class="badge orig">原文</span>' : '<span class="badge re">改寫・附原文</span>';
+  const cap = p.orig ? `<p class="cap kai">${p.cap}</p>` : `<p class="cap">${p.cap}</p>`;
+  const src = p.orig ? '' : `<div class="src">${p.src}<cite>—— 蘇軾${p.from}</cite></div>`;
+  const btn = p.orig ? `<span style="margin-left:auto;font-size:1.2vh">—— ${p.from}</span>` : `<button class="srcbtn" data-src="${p.id}">原文 ▾</button>`;
+  const cm = (p.cmts||[]).map(c=>`<div class="cmt"><div class="av ${c.zy?'zy':''}" style="${c.zy?'':'font-family:var(--kai)'}">${c.av}</div>
+      <p><b>${c.nm}</b>　${c.t}<small>${c.from}</small></p></div>`).join('');
+  return `<article class="post hidden" id="${p.id}" data-at="${p.at}">
+    <div class="ph"><div class="av su">軾</div><div><span class="nm">蘇軾</span> <span class="tm">@子瞻</span><div class="tm">${p.tm}</div></div>${badge}</div>
+    ${cap}${IMG[p.img]}
+    <div class="acts"><span>${p.likes}</span><span>↻</span>${btn}</div>${src}${cm?`<div class="cmts">${cm}</div>`:''}</article>`;
+}
+$('#feedHome').innerHTML = HOME.map(homePost).join('');
+$('#feedSu').insertAdjacentHTML('beforeend', SU.map(suPost).join(''));
+
+/* ---------- 右側診斷板 ---------- */
+const Q = (t,c) => `<blockquote class="quote">${t}<cite>—— 蘇軾${c}</cite></blockquote>`;
+const UL = a => `<ul class="blist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const H = (n,chip,title) => `<div class="chip"><span class="n">${String(n).padStart(2,'0')}</span>${chip}</div><h1 class="ptitle">${title}</h1>`;
+const MATRIX = hl => `<div class="matrix" data-hl="${hl}">
+  <div></div><div class="mh">微物<small>平凡的東西</small></div><div class="mh">尤物<small>珍貴的東西</small></div>
+  <div class="rh yu">寓意</div>
+  <div class="cell yu"><b>足以為樂</b><span>便利商店的熱拿鐵，也能開心一個早上</span></div>
+  <div class="cell yu"><b>不足以為病</b><span>喜歡的包磨白了、刮到了，也不心疼</span></div>
+  <div class="rh liu">留意</div>
+  <div class="cell liu"><b>足以為病</b><span>集聯名杯，焦慮還缺哪一款</span></div>
+  <div class="cell liu"><b>不足以為樂</b><span>包到手了，看到別人的限定色又不快樂</span></div>
+</div><p class="note">表中現代例子為本報告自擬。</p>`;
+
+const STEPS = [
+ { acct:'home', meter:0,
+   panel:`<div class="chip">思想診斷室・唐宋思想 × 現代社會</div>
+     <h1 class="ptitle" style="font-size:7vh">社群焦慮急診室</h1>
+     <p class="psub">以蘇軾的「物我關係」，診斷 Threads 時代的精緻窮與同輩壓力</p>
+     <dl class="meta"><dt>關鍵詞</dt><dd>物我關係</dd><dt>思想家</dt><dd>蘇軾（1037–1101，北宋）</dd>
+     <dt>主要文本</dt><dd>〈超然臺記〉〈寶繪堂記〉〈赤壁賦〉</dd><dt>報告者</dt><dd>＿＿＿＿＿＿</dd></dl>`,
+   notes:'大家好，今天我是思想診斷室的值班醫師。我要用北宋蘇軾的「物我關係」，診斷一個大家都很熟的病：滑完社群，就覺得自己很失敗。我把報告做成一個社群 App，名字叫「隙」，等一下會說明為什麼取這個名字。'},
+ { acct:'home', meter:45, focus:'m1',
+   panel:H(1,'主訴','明明過得去，<br>卻覺得自己很失敗')+UL([
+     '同學在京都、學姊買新包、高中同學升遷住五星飯店',
+     '自己的生活其實<b>過得去</b>，滑完三則動態卻覺得<b>落後了</b>',
+     '為了不輸，開始分期、刷卡，維持表面風光：<b>精緻窮</b>']),
+   notes:'先看主訴。打開首頁：同學在京都，學姊買了新包，高中同學升遷住五星飯店。我明明過得去，可是滑完這三則，就覺得自己落後了。'},
+ { acct:'home', meter:92, focus:'m4', notif:true,
+   panel:H(2,'惡化機制','永遠有下一個')+Q('人之所欲<em>無窮</em>，而物之可以足吾欲者<em>有盡</em>，美惡之辨戰乎中，而去取之擇交乎前，則可樂者常少，而可悲者常多。','〈超然臺記〉')+
+     UL(['欲望沒有終點：剛買完，下一季新色已經在路上','比較只會讓「可樂者常少，可悲者常多」']),
+   notes:'接著病情惡化：下一季新色出來了，我也分期買了一個包。蘇軾在〈超然臺記〉說：「人之所欲無窮，而物之可以足吾欲者有盡。」欲望沒有終點，所以「可樂者常少，而可悲者常多」。'},
+ { acct:'home', meter:92, focus:'m2', slit:true,
+   panel:H(3,'病理','手機螢幕，就是那道門縫')+Q('彼挾其高大以臨我，則我常<em>眩亂反覆</em>，<em>如隙中之觀鬭</em>，又烏知勝負之所在？','〈超然臺記〉')+
+     UL(['<b>隙中之觀鬭</b>：從門縫看人打架，看不到全局，也不知道誰贏','社群只給你看別人<b>精選過的片段</b>','滑一下開心、滑一下沮喪：<b>眩亂反覆</b>']),
+   notes:'為什麼會這樣？蘇軾有一個很準的比喻：「如隙中之觀鬭」，從門縫看人打架，「又烏知勝負之所在」。手機螢幕就是那道縫，這也是這個 App 叫「隙」的原因。'},
+ { acct:'home', meter:55, focus:'m2', zoom:true,
+   panel:H(4,'病因','遊於物之內')+Q('彼<em>遊於物之內</em>，而不遊於物之外。<em>物非有大小也</em>，自其內而觀之，未有不高且大者也。','〈超然臺記〉')+
+     UL(['包本身<b>沒有大小</b>，是觀看的位置讓它變大','臉貼上去看，它就大到壓過整個自己','退一步看全貌：旁邊還有帳單、泡麵、沒洗的衣服']),
+   notes:'病因在這一句：「物非有大小也，自其內而觀之，未有不高且大者也。」包本身沒有大小，是我們把臉貼上去看，它才大到壓過自己。退一步看全貌，旁邊有帳單、有泡麵。這就是「遊於物之內」。'},
+ { acct:'su', focus:null,
+   panel:H(5,'醫師病史','開藥的醫生，<br>自己也被「降級」過')+UL([
+     '熙寧四年（1071）起任<b>杭州通判</b>：西湖、遊船、江南名城',
+     '熙寧七年（1074）改知<b>密州</b>：連年歉收的北方小州',
+     '我們來看看他的動態']) + `<p class="note">※「東坡」是他到黃州以後才有的號，這時他還叫「子瞻」。</p>`,
+   notes:'那開藥的醫生有資格嗎？我們切到蘇軾的帳號。熙寧六年，他在杭州當通判，寫下「水光瀲灩晴方好」。順帶一提，「東坡」這個號要到黃州以後才有，所以這時候他的帳號叫子瞻。'},
+ { acct:'su', focus:'s2', open:['s2'],
+   panel:H(6,'醫師病史','古代版：<br>「他是不是過得不好？」')+Q('始至之日，歲比不登，盜賊滿野，獄訟充斥；而齋廚索然，日食杞菊。<em>人固疑余之不樂也</em>。','〈超然臺記〉')+
+     UL(['生活降級 + 旁人的眼光 = <b>同輩壓力的原型</b>']),
+   notes:'隔年他調到密州：船換成馬車，雕牆換成木屋，西湖換成桑麻田。他自己寫：「人固疑余之不樂也」，大家都覺得他過得很慘。這就是古代版的「他是不是過得不好」。'},
+ { acct:'su', focus:'s3', open:['s3'],
+   panel:H(7,'醫師病史','而且是真的窮')+Q('而齋廚索然，不堪其憂。日與通守劉君廷式循古城廢圃，求杞菊食之，<em>捫腹而笑</em>。','〈後杞菊賦〉序')+
+     UL(['物質條件<b>真的變差了</b>：不是有錢人在裝豁達','他也承認一開始「不堪其憂」']),
+   notes:'而且是真的窮。密州連年歉收，他在〈後杞菊賦〉說廚房空空，一開始也「不堪其憂」，只好去廢園採枸杞、菊花來吃，結果「捫腹而笑」。這不是有錢人在裝豁達。'},
+ { acct:'su', focus:'s4', open:['s4'],
+   panel:H(8,'處方','遊於物之外')+Q('<em>凡物皆有可觀</em>。苟有可觀，皆有可樂，非必怪奇瑋麗者也。……以見余之無所往而不樂者，蓋<em>遊於物之外</em>也。','〈超然臺記〉')+
+     UL(['處方是<b>換一個觀看位置</b>：站到物的外面，物就回到它原本的大小','「超然」這個臺名是弟弟<b>蘇轍</b>取的：超然是<b>練出來</b>的，不是天生樂觀']),
+   notes:'一年後，他「貌加豐，髮之白者，日以反黑」。他說「凡物皆有可觀……非必怪奇瑋麗者也」，秘訣是「遊於物之外」，也就是換一個觀看位置。注意，「超然」這個臺名是他弟弟蘇轍取的。'},
+ { acct:'su', focus:'s5', open:['s5'],
+   panel:H(9,'醫師的自我診斷','醫生也生過這種病')+Q('家之所有，<em>惟恐其失之</em>；人之所有，<em>惟恐其不吾予也</em>。','〈寶繪堂記〉')+
+     UL(['怕失去自己有的 + 想要別人有的 = <b>FOMO + 同輩比較</b>','他的自我診斷：「豈不顛倒錯繆<b>失其本心</b>也哉？」']),
+   notes:'醫生自己也生過這種病。他在〈寶繪堂記〉坦白：年輕時收藏書畫，「家之所有，惟恐其失之；人之所有，惟恐其不吾予也」。怕失去、又想要別人的，就是今天的 FOMO 加上同輩比較。'},
+ { acct:'home', meter:40, focus:'m4', filter:'liu',
+   panel:H(10,'鑑別診斷','寓意 vs 留意')+Q('君子可以<em>寓意</em>於物，而不可以<em>留意</em>於物。','〈寶繪堂記〉')+MATRIX('liu'),
+   notes:'那是叫我們不要買東西嗎？不是。蘇軾愛吃、愛喝，也收藏。他區分兩種心態：「君子可以寓意於物，而不可以留意於物。」先看留意：買到了，卻因為別人的是限定色又不快樂，這叫「雖尤物不足以為樂」。'},
+ { acct:'home', meter:15, focus:'m4', filter:'yu',
+   panel:H(11,'鑑別診斷','問題不在買不買，<br>而在心黏在哪裡')+Q('寓意於物，雖微物足以為樂，雖尤物不足以為病。留意於物，雖微物足以為病，雖尤物不足以為樂。','〈寶繪堂記〉')+MATRIX('yu')+
+     `<p class="note">蘇軾不反物質：「聖人未嘗廢此四者，亦聊以寓意焉耳。」（〈寶繪堂記〉）</p>`,
+   notes:'切換到寓意：同一個包，背到邊角磨白還是喜歡，刮到也不心疼，「雖尤物不足以為病」。蘇軾甚至說聖人也不廢聲色口腹，只是寓意而已。問題從來不在包，而在心黏在哪裡。'},
+ { acct:'su', focus:'s7', filter:'yu',
+   panel:H(12,'禁忌症','這帖藥不能亂開')+UL([
+     '<b>超然不是天生樂天。</b>「無可救藥的樂天派」是後人層累的形象；黃州寒食，他也寫過「也擬哭塗窮，死灰吹不起」',
+     '<b>超然不是躺平。</b>密州歉收，他照樣救荒、捕蝗、收養棄兒：超然的是得失心，不是責任',
+     '<b>只治「過得去卻被比較弄病」。</b>若焦慮來自學貸、房租等真實困境，問題在結構，不能叫人「想開一點」']),
+   notes:'不過這帖藥有禁忌。第一，蘇軾不是天生樂天派，那是後人塑造的形象，他在黃州也寫過「也擬哭塗窮，死灰吹不起」。第二，超然不是躺平，他在密州照樣救荒、收養棄兒。第三，這帖藥只治「過得去卻被比較弄病」的人，不能拿來叫真正缺錢的人想開一點。'},
+ { acct:'su', focus:'s6', filter:'yu',
+   panel:H(13,'療效','適')+Q('惟江上之清風，與山間之明月……<em>取之無禁，用之不竭</em>，是造物者之無盡藏也，而吾與子之所<em>共適</em>。','〈赤壁賦〉')+
+     UL(['不用跟人比，也<b>搶不走</b>的快樂','東西是為「我」服務的，我不是為了襯托東西而活']) + `<p class="note">※「適」一作「食」，本報告採「適」。</p>`,
+   notes:'那療效是什麼？〈赤壁賦〉說：「江上之清風，與山間之明月……取之無禁，用之不竭」，是「吾與子之所共適」，一種不用比、也搶不走的快樂。這裡的「適」有版本作「食」，我採用「適」。'},
+ { acct:'home', meter:5, focus:'m4', filter:'yu', smoke:true,
+   panel:H(14,'預後','煙雲過眼')+Q('譬之<em>煙雲之過眼</em>，百鳥之感耳，豈不欣然接之，<em>去而不復念</em>也。於是乎二物者常為吾樂而不能為吾病。','〈寶繪堂記〉')+
+     `<p class="psub" style="font-size:3.2vh;color:var(--ink);font-weight:700">包可以背，心不必黏在上面。</p>`,
+   notes:'最後是預後。蘇軾說，好東西就像「煙雲之過眼，百鳥之感耳」，「欣然接之，去而不復念」。包可以背，心不必黏在上面。'},
+ { acct:'home', meter:0, end:true,
+   panel:H(15,'引文出處','附錄')+`<div class="refs">
+     <p><b>蘇軾〈超然臺記〉</b>（熙寧八年，1075，密州）：凡物皆有可觀……吾安往而不樂？／人之所欲無窮……則可樂者常少，而可悲者常多／彼遊於物之內……如隙中之觀鬭，又烏知勝負之所在／余自錢塘移守膠西……人固疑余之不樂也。處之期年，而貌加豐，髮之白者，日以反黑／予弟子由……名其臺曰超然……蓋遊於物之外也</p>
+     <p><b>蘇軾〈後杞菊賦〉序</b>（熙寧八年，密州）：齋廚索然，不堪其憂……求杞菊食之，捫腹而笑</p>
+     <p><b>蘇軾〈寶繪堂記〉</b>（熙寧十年，1077，為王詵作）：君子可以寓意於物……／聖人未嘗廢此四者，亦聊以寓意焉耳／家之所有，惟恐其失之……失其本心也哉／譬之煙雲之過眼……去而不復念也</p>
+     <p><b>蘇軾〈赤壁賦〉</b>（元豐五年，1082，黃州）：惟江上之清風……吾與子之所共適（「適」一作「食」）</p>
+     <p><b>蘇軾〈黃州寒食詩〉其二</b>（元豐五年）：也擬哭塗窮，死灰吹不起</p>
+     <p><b>蘇軾〈飲湖上初晴後雨〉其二</b>（熙寧六年，1073，杭州）</p>
+     <p><b>蘇軾〈與朱鄂州書〉</b>：在密州收養棄兒事</p>
+     <p class="note">說明：動態牆中標示「改寫」者為本報告依原文改寫，皆附原文；現代人物與貼文均為虛構。<br>
+     版本依據：《蘇軾文集》（孔凡禮點校，中華書局）、《蘇軾詩集》（王文誥輯注，中華書局）。</p></div>`,
+   notes:'動態滑完了，App 說抬頭看看吧。今天的診斷就到這裡，謝謝大家。引文出處都列在這一頁。'},
+];
+
+/* ---------- render ---------- */
+let cur = -1;
+const manualOpen = new Set();
+let manualFilter = null;
+
+function scrollFeed(feed, id, instant){
+  let top = 0;
+  if(id){
+    const el = document.getElementById(id);
+    top = el.offsetHeight > feed.clientHeight ? el.offsetTop - 8 : el.offsetTop - (feed.clientHeight - el.offsetHeight)/2;
+  }
+  feed.scrollTo({top:Math.max(0,top), behavior: instant ? 'auto' : 'smooth'});
+}
+function placeSlit(){
+  const scr = $('#screen').getBoundingClientRect(), r = $('#bagImg').getBoundingClientRect();
+  const mid = r.top - scr.top + r.height*0.58, half = r.height*0.26;
+  $('#slitT').style.height = Math.max(0, mid - half) + 'px';
+  $('#slitB').style.height = Math.max(0, scr.height - (mid + half)) + 'px';
+}
+function render(i){
+  const s = STEPS[i], fwd = i > cur;
+  cur = i; manualOpen.clear(); manualFilter = null;
+  history.replaceState(null,'','#'+i);
+
+  $('#splash').classList.toggle('off', i!==0);
+  $('#ending').classList.toggle('off', !s.end);
+  const home = s.acct==='home';
+  $('#feedHome').classList.toggle('off', !home);
+  $('#feedSu').classList.toggle('off', home);
+  $('#tabHome').classList.toggle('on', home);
+  $('#tabSu').classList.toggle('on', !home);
+
+  const m = $('#meter');
+  m.classList.toggle('hidden', !home);
+  if(home){ $('#fill').style.width = s.meter+'%'; $('#mval').textContent = s.meter; m.classList.toggle('hot', s.meter>=80); }
+
+  document.querySelectorAll('.post').forEach(p=>{
+    const at = +p.dataset.at, show = at <= i;
+    p.classList.toggle('hidden', !show);
+    p.classList.toggle('enter', show && fwd && at===i);
+    p.classList.toggle('open', (s.open||[]).includes(p.id));
+  });
+  $('#notif').classList.toggle('on', !!s.notif);
+  $('#m2').classList.toggle('zoomed', !!s.zoom || (i>4));
+  applyFilter(s.filter);
+  $('#m4').classList.toggle('smoke', !!s.smoke);
+
+  const feed = home ? $('#feedHome') : $('#feedSu');
+  const scr = $('#screen');
+  if(s.slit){
+    scrollFeed(feed, s.focus, true);
+    requestAnimationFrame(()=>{ placeSlit(); scr.classList.add('slit-on'); });
+  } else {
+    scr.classList.remove('slit-on');
+    scrollFeed(feed, s.focus, false);
+  }
+
+  const pb = $('#pbody');
+  pb.innerHTML = s.panel;
+  pb.classList.remove('fade'); void pb.offsetWidth; pb.classList.add('fade');
+  $('#pcount').textContent = `${i} / ${STEPS.length-1}`;
+  $('#pbar').style.width = (i/(STEPS.length-1)*100)+'%';
+  $('#nlabel').textContent = `講稿 ${i} / ${STEPS.length-1}（按 N 收起）`;
+  $('#ntext').textContent = s.notes;
+}
+function applyFilter(f){
+  const p = $('#m4');
+  p.classList.toggle('has-filter', !!f);
+  p.classList.toggle('f-liu', f==='liu');
+  p.classList.toggle('f-yu', f==='yu');
+}
+const go = d => { const n = Math.min(STEPS.length-1, Math.max(0, cur+d)); if(n!==cur) render(n); };
+
+document.addEventListener('keydown', e=>{
+  const k = e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); go(1); }
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){ e.preventDefault(); go(-1); }
+  else if(k==='Home'){ render(0); }
+  else if(k==='End'){ render(STEPS.length-1); }
+  else if(k==='n'||k==='N'){ $('#notes').classList.toggle('on'); }
+  else if(k==='f'||k==='F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+});
+$('#prev').onclick = ()=>go(-1);
+$('#next').onclick = ()=>go(1);
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-src]');
+  if(b){ document.getElementById(b.dataset.src).classList.toggle('open'); return; }
+  const f = e.target.closest('[data-f]');
+  if(f){ applyFilter(f.dataset.f); return; }
+  if(e.target.closest('#bagImg')){ $('#m2').classList.toggle('zoomed'); }
+});
+window.addEventListener('resize', ()=>{ if(STEPS[cur]&&STEPS[cur].slit) placeSlit(); });
+
+const start = parseInt(location.hash.slice(1),10);
+render(Number.isInteger(start) && start>=0 && start<STEPS.length ? start : 0);
+</script>
+</body>
+</html>
